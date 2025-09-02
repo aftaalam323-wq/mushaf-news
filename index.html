@@ -1,0 +1,386 @@
+<!--
+  MUSHAF - Single-file responsive news website
+  -------------------------------------------------
+  How to use:
+  1) Save this entire file as `index.html` on your computer or phone.
+  2) Open it in Chrome/Firefox (double-click or "Open with" in file manager).
+  3) To make it live on the web, upload this file to any static host (GitHub Pages / Netlify / Vercel).
+
+  Customization notes:
+  - Change site title / description in the <head> meta tags.
+  - Replace placeholder images (picsum.photos) with your own images.
+  - Replace the contact form `action` with your Formspree/Netlify/Server endpoint.
+
+  This single file acts like a small SPA (no build tools required). All pages are sections toggled by hash routing.
+--><!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MUSHAF News — Trusted Headlines</title>
+  <meta name="description" content="MUSHAF News — Breaking news, analysis and in-depth reporting from around the world.">
+  <meta name="theme-color" content="#0b1220">  <!-- Open Graph / Social -->  <meta property="og:title" content="MUSHAF News">
+  <meta property="og:description" content="Breaking news, analysis and in-depth reporting from around the world.">
+  <meta property="og:image" content="https://picsum.photos/1200/630?news">  <!-- Favicon (SVG Data URI) -->  <link rel="icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="16" fill="%230b1220"/><text x="50" y="58" font-size="44" font-family="Arial, Helvetica, sans-serif" fill="white" text-anchor="middle">M</text></svg>'>  <style>
+    :root{
+      --bg: #f6f7fb;
+      --card: #fff;
+      --muted: #6b7280;
+      --accent: #ff5a28;
+      --dark: #0b1220;
+      --max-width: 1100px;
+    }
+    *{box-sizing: border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#ffffff 0%,#f6f7fb 100%);font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color: #111}
+
+    /* Header */
+    header.site-header{background:var(--dark);color:white;padding:18px 20px;position:sticky;top:0;z-index:40}
+    .topbar{max-width:var(--max-width);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+    .brand svg{width:44px;height:44px}
+    .brand h1{margin:0;font-size:20px;letter-spacing:1px}
+    nav.main-nav{display:flex;gap:14px;align-items:center}
+    nav a{color:rgba(255,255,255,0.9);text-decoration:none;padding:8px;border-radius:8px;font-weight:600}
+    nav a:hover, nav a.active{background:rgba(255,255,255,0.06)}
+
+    /* Hero */
+    .hero{background-image:url('https://picsum.photos/1200/480?city');background-size:cover;background-position:center;padding:70px 20px;color:white;text-align:center}
+    .hero .wrap{max-width:var(--max-width);margin:0 auto}
+    .hero h2{font-size:36px;margin:0 0 10px}
+    .hero p{margin:0 0 18px;color:rgba(255,255,255,0.9)}
+    .hero .cta{background:var(--accent);color:white;padding:12px 18px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+
+    /* Layout */
+    .container{max-width:var(--max-width);margin:28px auto;padding:0 18px}
+    h2.section-title{font-size:26px;margin:8px 0 18px}
+
+    /* Cards */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 18px rgba(12,18,28,0.06);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease}
+    .card:hover{transform:translateY(-6px)}
+    .card img{width:100%;height:160px;object-fit:cover}
+    .card .card-body{padding:14px}
+    .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .card h3{margin:0 0 8px;font-size:18px}
+    .card p{margin:0;color:var(--muted);font-size:14px}
+
+    /* Article overlay */
+    .overlay{position:fixed;inset:0;background:rgba(7,10,15,0.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+    .overlay.open{display:flex}
+    .article-modal{background:white;border-radius:12px;max-width:900px;width:100%;max-height:90vh;overflow:auto}
+    .article-modal img{width:100%;height:320px;object-fit:cover;border-top-left-radius:12px;border-top-right-radius:12px}
+    .article-modal .article-content{padding:18px}
+
+    /* Search & filters */
+    .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .search{flex:1;min-width:200px}
+    input[type="search"]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e6e6e9}
+    .filters{display:flex;gap:8px}
+    .filter-btn{background:transparent;border:1px solid #e6e6e9;padding:8px 10px;border-radius:8px;cursor:pointer}
+    .filter-btn.active{border-color:var(--accent);color:var(--accent);font-weight:700}
+
+    /* Contact */
+    .contact-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    form .field{margin-bottom:12px}
+    input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e6e9}
+    textarea{min-height:140px}
+
+    /* Footer */
+    footer{background:#0b1220;color:#cbd5e1;padding:22px 18px;margin-top:28px}
+    footer .foot-inner{max-width:var(--max-width);margin:0 auto;display:flex;justify-content:space-between;gap:20px;align-items:center}
+
+    /* Responsive tweaks */
+    @media (max-width:800px){
+      .hero h2{font-size:28px}
+      .contact-grid{grid-template-columns:1fr}
+      nav.main-nav{display:none}
+    }
+
+  </style></head>
+<body>  <header class="site-header">
+    <div class="topbar">
+      <a class="brand" href="#home" aria-label="MUSHAF Home">
+        <!-- Newspaper+M logo (svg) -->
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+          <rect x="2" y="8" width="42" height="44" rx="4" fill="#0b1220"></rect>
+          <rect x="8" y="14" width="30" height="2" rx="1" fill="#ff5a28"></rect>
+          <rect x="8" y="20" width="20" height="2" rx="1" fill="#ffffff"></rect>
+          <rect x="8" y="26" width="24" height="2" rx="1" fill="#ffffff"></rect>
+          <text x="52" y="42" font-family="Arial" font-size="18" font-weight="700" fill="white">MUSHAF</text>
+        </svg>
+      </a><nav class="main-nav" role="navigation" aria-label="Main navigation">
+    <a href="#home" data-route="home" class="active">Home</a>
+    <a href="#news" data-route="news">News</a>
+    <a href="#sports" data-route="sports">Sports</a>
+    <a href="#about" data-route="about">About</a>
+    <a href="#contact" data-route="contact">Contact</a>
+  </nav>
+
+  <div class="nav-actions">
+    <button onclick="openSubscribe()" class="cta small" aria-label="Subscribe">Subscribe</button>
+  </div>
+</div>
+
+  </header>  <!-- Hero -->  <section class="hero" id="hero">
+    <div class="wrap">
+      <h2 id="hero-title">Breaking News: Market Hits Record Highs</h2>
+      <p id="hero-sub">Stay updated with trusted headlines from MUSHAF.</p>
+      <button class="cta" onclick="navigate('news')">See Latest News</button>
+    </div>
+  </section>  <main>
+    <!-- HOME -->
+    <section id="home" class="page container">
+      <h2 class="section-title">Latest Articles</h2>
+      <div id="latestGrid" class="grid"></div>
+    </section><!-- NEWS -->
+<section id="news" class="page container" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h2 class="section-title">All News</h2>
+    <div class="toolbar">
+      <div class="search"><input id="searchInput" type="search" placeholder="Search headlines or keywords"></div>
+      <div class="filters" id="filterButtons"></div>
+    </div>
+  </div>
+
+  <div id="newsGrid" class="grid" style="margin-top:14px"></div>
+</section>
+
+<!-- SPORTS -->
+<section id="sports" class="page container" style="display:none">
+  <h2 class="section-title">Sports</h2>
+  <div id="sportsGrid" class="grid"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="page container" style="display:none">
+  <h2 class="section-title">About MUSHAF</h2>
+  <p>MUSHAF is an independent news agency focused on credible reporting, fast updates and in-depth analysis. Our mission is to keep communities informed and empowered.</p>
+
+  <h3 style="margin-top:18px">Our Team</h3>
+  <div class="grid" style="margin-top:10px">
+    <div class="card"><div class="card-body"><h3>Editor-in-Chief</h3><p class="meta">Lead journalist</p><p>Experienced editor leading our newsroom and editorial standards.</p></div></div>
+    <div class="card"><div class="card-body"><h3>Head of Reporting</h3><p class="meta">Investigations</p><p>Leads investigative reporting and long-form features.</p></div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="page container" style="display:none">
+  <h2 class="section-title">Contact Us</h2>
+  <div class="contact-grid">
+    <div>
+      <p>If you have a news tip, partnership inquiry or advertising question, use the form and we'll respond.</p>
+      <form id="contactForm" action="" method="POST">
+        <div class="field"><label>Name</label><input name="name" required></div>
+        <div class="field"><label>Email</label><input name="email" type="email" required></div>
+        <div class="field"><label>Subject</label><input name="subject" required></div>
+        <div class="field"><label>Message</label><textarea name="message" required></textarea></div>
+        <button type="submit" class="cta">Send Message</button>
+      </form>
+    </div>
+
+    <aside style="background:linear-gradient(180deg,#ffffff,#f3f4f6);padding:16px;border-radius:12px">
+      <h3>Office</h3>
+      <p class="meta">City — Country</p>
+      <p>Email: <a href="mailto:contact@mushafnews.example">contact@mushafnews.example</a></p>
+      <p class="meta" style="margin-top:12px">Follow us</p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <a href="#" aria-label="Twitter">Twitter</a>
+        <a href="#" aria-label="Facebook">Facebook</a>
+        <a href="#" aria-label="Instagram">Instagram</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+  </main>  <!-- Article overlay/modal -->  <div id="overlay" class="overlay" onclick="closeArticle(event)">
+    <div class="article-modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+      <img id="modalImage" src="https://picsum.photos/900/320?article" alt="">
+      <div class="article-content">
+        <div class="meta" id="modalMeta">World • Jan 1, 2025</div>
+        <h2 id="modalTitle">Article title</h2>
+        <div id="modalBody"><p>Loading…</p></div>
+      </div>
+    </div>
+  </div>  <footer>
+    <div class="foot-inner">
+      <div>© <span id="year"></span> MUSHAF | All rights reserved</div>
+      <div>Built with ❤️ for journalism</div>
+    </div>
+  </footer>  <script>
+    // ===== Sample article data (replace with real content later) =====
+    const ARTICLES = [
+      {id: 'a1', title: 'World Leaders Meet for Climate Summit', category: 'World', date: 'Aug 31, 2025', excerpt: 'Global leaders gathered to discuss urgent steps against climate change.', image: 'https://picsum.photos/600/320?1', content: '<p>Detailed reporting and quotes from the summit delegates...</p>'},
+      {id: 'a2', title: 'Stock Market Reaches All-Time High', category: 'Business', date: 'Aug 30, 2025', excerpt: 'Markets reacted positively to tech growth and strong earnings.', image: 'https://picsum.photos/600/320?2', content: '<p>Market analysis and expert opinions on what drove the rally...</p>'},
+      {id: 'a3', title: 'Local Team Wins Championship Final', category: 'Sports', date: 'Aug 29, 2025', excerpt: 'A thrilling last-minute victory delighted fans.', image: 'https://picsum.photos/600/320?3', content: '<p>Match summary, player interviews and post-game reactions...</p>'},
+      {id: 'a4', title: 'Election Update: Candidate Addresses Economy', category: 'Politics', date: 'Aug 27, 2025', excerpt: 'Key pledges and reactions from the opposition were recorded.', image: 'https://picsum.photos/600/320?4', content: '<p>Policy breakdown and expected impacts on voters...</p>'},
+      {id: 'a5', title: 'Breakthrough in Renewable Energy Tech', category: 'Tech', date: 'Aug 25, 2025', excerpt: 'Researchers announced a new, more efficient battery.', image: 'https://picsum.photos/600/320?5', content: '<p>Technical details and potential industry implications...</p>'},
+      {id: 'a6', title: 'Business Spotlight: Local Startups Scaling', category: 'Business', date: 'Aug 24, 2025', excerpt: 'Investors are showing renewed interest in early-stage startups.', image: 'https://picsum.photos/600/320?6', content: '<p>Profiles of promising startups and founder interviews...</p>'}
+    ];
+
+    const CATEGORIES = ['All','World','Politics','Business','Sports','Tech'];
+
+    // ===== Utilities =====
+    function el(q) { return document.querySelector(q) }
+    function els(q) { return Array.from(document.querySelectorAll(q)) }
+
+    // ===== Render functions =====
+    function renderLatest(){
+      const grid = el('#latestGrid'); grid.innerHTML = '';
+      const latest = ARTICLES.slice(0,3);
+      latest.forEach(a=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <img src="${a.image}" loading="lazy" alt="${escapeHtml(a.title)}">
+          <div class="card-body">
+            <div class="meta">${a.category} • ${a.date}</div>
+            <h3>${escapeHtml(a.title)}</h3>
+            <p>${escapeHtml(a.excerpt)}</p>
+          </div>`;
+        card.addEventListener('click',()=>openArticle(a.id));
+        grid.appendChild(card);
+      })
+    }
+
+    function renderNewsList(filter='All', query=''){
+      const grid = el('#newsGrid'); grid.innerHTML='';
+      let list = ARTICLES.slice();
+      if(filter && filter!=='All') list = list.filter(i=>i.category===filter);
+      if(query) list = list.filter(i=> (i.title+i.excerpt+i.content).toLowerCase().includes(query.toLowerCase()));
+      if(list.length===0){ grid.innerHTML='<p>No articles found.</p>'; return }
+      list.forEach(a=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <img src="${a.image}" loading="lazy" alt="${escapeHtml(a.title)}">
+          <div class="card-body">
+            <div class="meta">${a.category} • ${a.date}</div>
+            <h3>${escapeHtml(a.title)}</h3>
+            <p>${escapeHtml(a.excerpt)}</p>
+          </div>`;
+        card.addEventListener('click',()=>openArticle(a.id));
+        grid.appendChild(card);
+      })
+    }
+
+    function renderFilters(){
+      const container = el('#filterButtons'); container.innerHTML='';
+      CATEGORIES.forEach(cat=>{
+        const btn = document.createElement('button'); btn.className='filter-btn'+(cat==='All'?' active':''); btn.textContent = cat;
+        btn.addEventListener('click',()=>{
+          els('.filter-btn').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          renderNewsList(cat, el('#searchInput').value);
+        });
+        container.appendChild(btn);
+      })
+    }
+
+    function renderSports(){
+      const grid = el('#sportsGrid'); grid.innerHTML='';
+      const sportsArticles = ARTICLES.filter(a=>a.category==='Sports');
+      if(sportsArticles.length===0){ grid.innerHTML='<p>No sports items yet.</p>'; return }
+      sportsArticles.forEach(a=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <img src="${a.image}" loading="lazy" alt="${escapeHtml(a.title)}">
+          <div class="card-body">
+            <div class="meta">Scoreboard • ${a.date}</div>
+            <h3>${escapeHtml(a.title)}</h3>
+            <p>${escapeHtml(a.excerpt)}</p>
+          </div>`;
+        card.addEventListener('click',()=>openArticle(a.id));
+        grid.appendChild(card);
+      })
+    }
+
+    // ===== Article modal =====
+    function openArticle(id){
+      const article = ARTICLES.find(a=>a.id===id); if(!article) return;
+      el('#modalImage').src = article.image;
+      el('#modalTitle').textContent = article.title;
+      el('#modalMeta').textContent = `${article.category} • ${article.date}`;
+      el('#modalBody').innerHTML = article.content + `<p style="margin-top:18px;color:var(--muted)">Source: MUSHAF</p>`;
+      el('#overlay').classList.add('open');
+      location.hash = 'article-'+id;
+    }
+    function closeArticle(e){
+      el('#overlay').classList.remove('open');
+      if(location.hash.startsWith('#article-')) history.back();
+    }
+
+    // ===== Router =====
+    function showPage(route){
+      els('.page').forEach(p=>p.style.display='none');
+      els('nav.main-nav a').forEach(a=>a.classList.remove('active'));
+      const navLink = el(`nav.main-nav a[data-route="${route}"]`);
+      if(navLink) navLink.classList.add('active');
+      el(route==='home'?'#home':'#'+route).style.display='block';
+      if(route==='home'){
+        el('#hero').style.display='block';
+      } else {
+        el('#hero').style.display='none';
+      }
+      if(route==='news') renderNewsList();
+      if(route==='sports') renderSports();
+    }
+
+    function navigate(route){
+      location.hash = route;
+    }
+
+    window.addEventListener('hashchange', ()=>{
+      const h = location.hash.replace('#','') || 'home';
+      if(h.startsWith('article-')){
+        const id = h.split('article-')[1]; openArticle(id);
+      } else {
+        // close modal if open
+        el('#overlay').classList.remove('open');
+        showPage(h);
+      }
+    })
+
+    // ===== Contact form =====
+    document.getElementById('contactForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      // If you want form submissions to work, set this form's `action` attribute to your Formspree or Netlify Forms endpoint.
+      const action = this.getAttribute('action');
+      const data = new FormData(this);
+      if(!action){
+        // fallback: open user's email client with prefilled content
+        const subject = encodeURIComponent(data.get('subject'));
+        const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`);
+        window.location.href = `mailto:contact@mushafnews.example?subject=${subject}&body=${body}`;
+        return;
+      }
+      // If action provided, try to POST
+      fetch(action,{method:'POST',body:data}).then(r=>{
+        alert('Thank you! We received your message.'); this.reset();
+      }).catch(err=>{ alert('Submission failed. Try again later.'); });
+    })
+
+    // ===== Search handler =====
+    el('#searchInput').addEventListener('input', function(){
+      const q = this.value.trim();
+      const active = els('.filter-btn').find(b=>b.classList.contains('active'));
+      const cat = active?active.textContent:'All';
+      renderNewsList(cat,q);
+    })
+
+    // ===== Small helpers =====
+    function escapeHtml(str){ return String(str).replace(/[&<>"']/g, function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[s]}) }
+
+    function openSubscribe(){
+      alert('Subscribe feature coming soon — I can wire up Mailchimp / ConvertKit when you are ready.');
+    }
+
+    // ===== Init =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderLatest(); renderFilters();
+    // initial route
+    const startHash = (location.hash.replace('#','')||'home');
+    if(startHash.startsWith('article-')){
+      const id = startHash.split('article-')[1]; setTimeout(()=>openArticle(id),50);
+    } else {
+      showPage(startHash);
+    }
+
+  </script></body>
+</html>
